@@ -1,0 +1,10 @@
+bin/
+obj/
+*.user
+*.suo
+*.db
+*.sqlite
+*.db-shm
+*.db-wal
+run.out.log
+run.err.log
