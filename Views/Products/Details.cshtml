@@ -1,0 +1,61 @@
+@model casestudyforenterbridge.ViewModels.ProductDetailsViewModel
+@{
+    ViewData["Title"] = "Product Details";
+}
+
+<section class="py-4">
+    <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-4">
+        <div>
+            <a asp-action="Index" class="text-decoration-none small">&larr; Back to catalog</a>
+            <h1 class="display-6 mt-2 mb-2">@Model.Product.Name</h1>
+            <p class="text-muted mb-1">@Model.Product.Description</p>
+            <div class="small text-muted">SKU: @Model.Product.Sku | Category: @Model.Product.Category</div>
+        </div>
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="small text-uppercase text-muted mb-2">Trend summary</div>
+                <div class="h4 mb-1">@Model.TrendSummary.Direction</div>
+                <div class="fw-semibold">$@Model.TrendSummary.LatestAmount.ToString("0.00") current price</div>
+                <div class="text-muted">@Model.TrendSummary.Explanation</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <h2 class="h5 mb-3">Recent price history</h2>
+            @if (Model.PriceHistory.Count == 0)
+            {
+                <p class="text-muted mb-0">No price history is available.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Amount</th>
+                                <th>Quantity</th>
+                                <th>Unit</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var price in Model.PriceHistory)
+                            {
+                                <tr>
+                                    <td>@price.DateTime.ToString("yyyy-MM-dd")</td>
+                                    <td>$@price.Amount.ToString("0.00")</td>
+                                    <td>@price.Quantity.ToString("0.##")</td>
+                                    <td>@price.UnitOfMeasure</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <a asp-controller="Orders" asp-action="Create" class="btn btn-primary">Create order</a>
+</section>

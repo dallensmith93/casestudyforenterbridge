@@ -1,0 +1,77 @@
+@model casestudyforenterbridge.ViewModels.ProductCatalogViewModel
+@{
+    ViewData["Title"] = "Catalog";
+}
+
+<section class="py-4">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4">
+        <div>
+            <h1 class="display-6 mb-2">Building supplies catalog</h1>
+        </div>
+        <a asp-controller="Orders" asp-action="Create" class="btn btn-primary btn-lg">Create order</a>
+    </div>
+
+    <form method="get" class="card border-0 shadow-sm mb-4">
+        <div class="card-body row g-3 align-items-end">
+            <div class="col-md-5">
+                <label asp-for="Query.Search" class="form-label">Search</label>
+                <input asp-for="Query.Search" class="form-control" placeholder="Product name" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Query.Category" class="form-label">Category</label>
+                <select asp-for="Query.Category" class="form-select">
+                    <option value="">All categories</option>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category">@category</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3 d-grid">
+                <button type="submit" class="btn btn-outline-primary">Apply filters</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="text-muted mb-3">Showing page @Model.Products.PageNumber of @Model.Products.TotalPages for @Model.Products.TotalCount products.</div>
+
+    <div class="row g-4">
+        @foreach (var product in Model.Products.Items)
+        {
+            <div class="col-md-6 col-xl-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                            <span class="badge text-bg-light border">@product.Category</span>
+                            <small class="text-muted">@product.Sku</small>
+                        </div>
+                        <h2 class="h5">@product.Name</h2>
+                        <p class="text-muted flex-grow-1">@product.Description</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a asp-action="Details" asp-route-id="@product.Id" class="btn btn-outline-secondary">View pricing</a>
+                            <a asp-controller="Orders" asp-action="Create" class="btn btn-link">Order</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <nav class="mt-4">
+        <ul class="pagination">
+            <li class="page-item @(Model.Products.HasPreviousPage ? string.Empty : "disabled")">
+                <a class="page-link"
+                   asp-route-PageNumber="@(Model.Query.PageNumber - 1)"
+                   asp-route-Search="@Model.Query.Search"
+                   asp-route-Category="@Model.Query.Category">Previous</a>
+            </li>
+            <li class="page-item disabled"><span class="page-link">Page @Model.Products.PageNumber</span></li>
+            <li class="page-item @(Model.Products.HasNextPage ? string.Empty : "disabled")">
+                <a class="page-link"
+                   asp-route-PageNumber="@(Model.Query.PageNumber + 1)"
+                   asp-route-Search="@Model.Query.Search"
+                   asp-route-Category="@Model.Query.Category">Next</a>
+            </li>
+        </ul>
+    </nav>
+</section>

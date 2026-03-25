@@ -1,0 +1,68 @@
+@model casestudyforenterbridge.ViewModels.OrderDetailsViewModel
+@{
+    ViewData["Title"] = "Order Details";
+}
+
+<section class="py-4">
+    <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-4">
+        <div>
+            <h1 class="display-6 mb-2">Order #@Model.Order.Id</h1>
+            <p class="text-muted mb-1">Submitted by @Model.Order.SubmittedByName on @Model.Order.SubmittedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</p>
+            <div class="small text-muted">Status: @Model.Order.Status</div>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Create" asp-route-reorderFromOrderId="@Model.Order.Id" class="btn btn-primary">Reorder</a>
+            <a asp-action="Review" asp-route-id="@Model.Order.Id" class="btn btn-outline-secondary">Review status</a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 mb-3">Items</h2>
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Qty</th>
+                                    <th>Unit Price</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Order.Items)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="fw-semibold">@item.ProductName</div>
+                                            <div class="small text-muted">@item.UnitOfMeasure</div>
+                                        </td>
+                                        <td>@item.Quantity.ToString("0.##")</td>
+                                        <td>$@item.UnitPriceAtOrderTime.ToString("0.00")</td>
+                                        <td>$@item.LineTotal.ToString("0.00")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th colspan="3" class="text-end">Total</th>
+                                    <th>$@Model.Order.TotalAmount.ToString("0.00")</th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5">Notes</h2>
+                    <p class="text-muted mb-0">@(string.IsNullOrWhiteSpace(Model.Order.Notes) ? "No notes were added." : Model.Order.Notes)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

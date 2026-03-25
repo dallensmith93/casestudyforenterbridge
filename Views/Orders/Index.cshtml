@@ -1,0 +1,56 @@
+@model casestudyforenterbridge.ViewModels.OrdersIndexViewModel
+@{
+    ViewData["Title"] = "Orders";
+}
+
+<section class="py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="display-6 mb-2">Orders</h1>
+            <p class="text-muted mb-0">Locally stored orders snapshot product names and prices at submit time.</p>
+        </div>
+        <a asp-action="Create" class="btn btn-primary">New order</a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            @if (Model.Orders.Count == 0)
+            {
+                <p class="text-muted mb-0">No orders have been submitted yet.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Order</th>
+                                <th>Submitted By</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Total</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var order in Model.Orders)
+                            {
+                                <tr>
+                                    <td>#@order.Id</td>
+                                    <td>@order.SubmittedByName</td>
+                                    <td>@order.SubmittedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                                    <td><span class="badge text-bg-light border">@order.Status</span></td>
+                                    <td>$@order.TotalAmount.ToString("0.00")</td>
+                                    <td class="text-end">
+                                        <a asp-action="Details" asp-route-id="@order.Id" class="btn btn-sm btn-outline-secondary">View</a>
+                                        <a asp-action="Create" asp-route-reorderFromOrderId="@order.Id" class="btn btn-sm btn-primary">Reorder</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</section>

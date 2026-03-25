@@ -1,0 +1,129 @@
+@model casestudyforenterbridge.ViewModels.OrderFormViewModel
+@{
+    ViewData["Title"] = "Create Order";
+}
+
+<section class="py-4">
+    <div class="mb-4">
+        <h1 class="display-6 mb-2">Create order</h1>
+        <p class="text-muted mb-0">This flow stores the user name, order lines, and a snapshot of the latest API price in SQLite.</p>
+    </div>
+
+    @if (Model.ReorderSourceOrderId.HasValue)
+    {
+        <div class="alert alert-info">This order was prefilled from prior order #@Model.ReorderSourceOrderId.</div>
+    }
+
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+    <form method="post" class="card border-0 shadow-sm">
+        @Html.AntiForgeryToken()
+        <div class="card-body">
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label asp-for="SubmittedByName" class="form-label"></label>
+                    <input asp-for="SubmittedByName" class="form-control" />
+                    <span asp-validation-for="SubmittedByName" class="text-danger small"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Notes" class="form-label"></label>
+                    <textarea asp-for="Notes" rows="3" class="form-control" placeholder="Optional order note or foreman context"></textarea>
+                    <span asp-validation-for="Notes" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 mb-0">Order lines</h2>
+                <button class="btn btn-outline-secondary btn-sm" type="button" id="add-line">Add line</button>
+            </div>
+
+            <div id="order-lines">
+                @for (var i = 0; i < Model.Items.Count; i++)
+                {
+                    <div class="row g-3 align-items-end mb-3 order-line">
+                        <div class="col-md-8">
+                            <label class="form-label">Product</label>
+                            <select asp-for="Items[i].ProductId" asp-items="Model.ProductOptions" class="form-select">
+                                <option value="">Select a product</option>
+                            </select>
+                            <span asp-validation-for="Items[i].ProductId" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Quantity</label>
+                            <input asp-for="Items[i].Quantity" class="form-control" />
+                            <span asp-validation-for="Items[i].Quantity" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-1 d-grid">
+                            <button type="button" class="btn btn-outline-danger remove-line">X</button>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="card-footer bg-white d-flex justify-content-between">
+            <a asp-action="Index" class="btn btn-link">Back to orders</a>
+            <button type="submit" class="btn btn-primary">Submit order</button>
+        </div>
+    </form>
+</section>
+
+<template id="order-line-template">
+    <div class="row g-3 align-items-end mb-3 order-line">
+        <div class="col-md-8">
+            <label class="form-label">Product</label>
+            <select class="form-select" name="Items[__index__].ProductId">
+                <option value="">Select a product</option>
+                @foreach (var option in Model.ProductOptions)
+                {
+                    <option value="@option.Value">@option.Text</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Quantity</label>
+            <input class="form-control" name="Items[__index__].Quantity" />
+        </div>
+        <div class="col-md-1 d-grid">
+            <button type="button" class="btn btn-outline-danger remove-line">X</button>
+        </div>
+    </div>
+</template>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (() => {
+            const container = document.getElementById('order-lines');
+            const template = document.getElementById('order-line-template');
+            const addButton = document.getElementById('add-line');
+
+            const wireRemovers = () => {
+                container.querySelectorAll('.remove-line').forEach(button => {
+                    button.onclick = () => {
+                        if (container.children.length > 1) {
+                            button.closest('.order-line').remove();
+                            renumber();
+                        }
+                    };
+                });
+            };
+
+            const renumber = () => {
+                [...container.querySelectorAll('.order-line')].forEach((line, index) => {
+                    line.querySelectorAll('select, input').forEach(field => {
+                        field.name = field.name.replace(/Items\[\d+\]/, `Items[${index}]`);
+                    });
+                });
+            };
+
+            addButton.addEventListener('click', () => {
+                const index = container.querySelectorAll('.order-line').length;
+                const html = template.innerHTML.replaceAll('__index__', index);
+                container.insertAdjacentHTML('beforeend', html);
+                wireRemovers();
+            });
+
+            wireRemovers();
+        })();
+    </script>
+}

@@ -1,0 +1,30 @@
+@model casestudyforenterbridge.ViewModels.OrderReviewViewModel
+@{
+    ViewData["Title"] = "Review Order";
+}
+
+<section class="py-4">
+    <div class="mb-4">
+        <h1 class="display-6 mb-2">Review order #@Model.Id</h1>
+        <p class="text-muted mb-0">Lightweight groundwork for foreman review: update order status and notes without building a full approval workflow.</p>
+    </div>
+
+    <form method="post" class="card border-0 shadow-sm">
+        @Html.AntiForgeryToken()
+        <input asp-for="Id" type="hidden" />
+        <div class="card-body">
+            <div class="mb-3">
+                <label asp-for="Status" class="form-label"></label>
+                <select asp-for="Status" asp-items="Html.GetEnumSelectList<casestudyforenterbridge.Models.OrderStatus>()" class="form-select"></select>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Notes" class="form-label"></label>
+                <textarea asp-for="Notes" rows="4" class="form-control"></textarea>
+            </div>
+        </div>
+        <div class="card-footer bg-white d-flex justify-content-between">
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-link">Back</a>
+            <button type="submit" class="btn btn-primary">Save review</button>
+        </div>
+    </form>
+</section>
